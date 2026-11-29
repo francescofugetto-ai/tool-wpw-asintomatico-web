@@ -412,7 +412,8 @@ html.js.motore-ko #nomotore{display:block}
 <div class="foot">
   <strong>Fonte.</strong> Brugada J, Katritsis DG, Arbelo E, et al. 2019 ESC Guidelines for the management of patients with supraventricular tachycardia. <em>Eur Heart J</em> 2020;41:655–720, doi:10.1093/eurheartj/ehz467; la correzione pubblicata (Eur Heart J 2020;41:4258, doi:10.1093/eurheartj/ehz827) è già dentro il PDF letto — il paziente asintomatico con preeccitazione (§ 11.3.11: righe, p. 693; testo, pp. 692–695), Fig. 22 (p. 694) e la sua didascalia, ablazione dell'AVRT sintomatica (p. 690), complicanze delle vie settali (p. 692), bambino (p. 697). Righe e figura lette sull'immagine delle pagine.<br>
   <strong>Accanto, con il loro anno.</strong> Pelliccia A, Sharma S, Gati S, et al. 2020 ESC Guidelines on sports cardiology and exercise in patients with cardiovascular disease. <em>Eur Heart J</em> 2021;42:17–96, doi:10.1093/eurheartj/ehaa605 — § 5.6.3.2 (p. 64), Tab. 15 (p. 64), righe (p. 65). Zeppenfeld K, Tfelt-Hansen J, de Riva M, et al. 2022 ESC Guidelines for the management of patients with ventricular arrhythmias and the prevention of sudden cardiac death. <em>Eur Heart J</em> 2022;43:3997–4126, doi:10.1093/eurheartj/ehac262 — WPW e morte improvvisa (p. 4090).<br>
-  <strong>Studio citato.</strong> Pappone C, et al., 2003: l'unico RCT fra i riferimenti delle righe (PMID 14602878), letto sull'abstract per il distillato del capitolo.<br><br>
+  <strong>Studio citato.</strong> Pappone C, et al., 2003: l'unico RCT fra i riferimenti delle righe (PMID 14602878), letto sull'abstract per il distillato del capitolo.<br>
+  <strong>Dopo il 2019, documenti di consenso, solo nelle righe che li nominano e senza cambiare un esito.</strong> Lampert R, Chung EH, Ackerman MJ, et al. 2024 HRS expert consensus statement on arrhythmias in the athlete: evaluation, treatment, and return to play. <em>Heart Rhythm</em> 2024;21:e151–e252, doi:10.1016/j.hrthm.2024.05.018 — pp. e221, e224. Heidbuchel H, Adami PE, Antz M, et al. Recommendations for participation in leisure-time physical activity and competitive sports in patients with arrhythmias and potentially arrhythmogenic conditions. Part 1: supraventricular arrhythmias (EAPC ed EHRA). <em>Eur J Prev Cardiol</em> 2021;28:1539–1551, doi:10.1177/2047487320925635 — Tab. 2 (p. 1546), p. 1547; i suoi simboli non sono classi ESC (Tab. 1, p. 1541).<br><br>
   Strumento personale di studio e consultazione: <strong>non sostituisce il giudizio clinico né l'elettrofisiologo</strong>. Non calcola dosi. Non salva i dati e non li invia in rete.
 </div>
 </div>
@@ -621,7 +622,28 @@ html.js.motore-ko #nomotore{display:block}
   function chip(k, t) { return '<span class="cat ' + k + '">' + t + "</span>"; }
   function passo(t, att, spento) { return '<div class="passo' + (att ? " att" : "") + (spento ? " spento" : "") + '"><span class="ico">' + (att ? "→" : "·") + '</span><span class="tx">' + t + "</span></div>"; }
   function fd(t) { return '<span class="fonte-dose">' + t + "</span> "; }
-  function dv() { return '<span class="dv">DA VERIFICARE</span>'; }
+  // Dopo il 2019 (decisione del medico B, 29/11/2026): documenti di consenso posteriori, solo dove
+  // dicono altro; l'esito resta quello delle ESC. Testo riformulato, mai quello delle fonti.
+  function dopo(t) { return nota("info dopo", "<b>Dopo il 2019</b> (l'esito resta quello delle ESC) · " + t); }
+  // Ricontrollo del 29/11/2026, decisione del medico. HRS 2024: le righe della § 9.3 (p. e224) sono
+  // scritte per l'atleta e compaiono solo a chi fa sport, agonista o amatore; delle § 9.1-9.2 il
+  // documento dice che «si possono considerare» per ogni preeccitazione con cuore sano (p. e221).
+  function sportivo(s) { return s.sport === "ago" || s.sport === "ama"; }
+  // EAPC/EHRA 2021, Tab. 2 e riquadro della WPW (p. 1546): i reperti che conta di sicuro. SPERRI e
+  // refrattario <=250 ms a riposo, <=220 ms in isoproterenolo: fra 221 e 250 conta solo se il SEF e'
+  // detto senza isoprenalina.
+  function tab2(s) {
+    var o = [];
+    if (s.induc === "si" || s.faInd === "si") o.push("AVRT o FA inducibili");
+    if (inScala(s.sperri, "sperri") && (s.sperri <= 220 || (s.iso === "no" && s.sperri <= SOGLIE.ms))) o.push("SPERRI " + s.sperri + " ms");
+    // N2, 29/11/2026: per il refrattario la Tab. 2 da' solo <=250 ms a riposo; il <=220 ms in
+    // isoproterenolo e' del riquadro della WPW, e si dice
+    if (inScala(s.erp, "erp") && (s.erp <= 220 || (s.iso === "no" && s.erp <= SOGLIE.ms)))
+      o.push("refrattario " + s.erp + " ms" + (s.iso !== "no" && s.erp <= 220 && s.erp > 0 ? " (in isoproterenolo la soglia del refrattario, ≤ 220 ms, è del riquadro della WPW, p. 1546)" : ""));
+    if (s.multi === "si") o.push("vie multiple");
+    if (s.sede === "as" || s.sede === "ms" || s.sede === "ps") o.push("sede settale");
+    return o;
+  }
 
   function S() {
     var s = { sperriNo:ckv("sperriNo") }, rad = ["sint", "mest", "sport", "vs", "sede", "strada", "sf", "fa", "ho", "iso", "multi", "induc", "faInd", "pref"], i;
@@ -682,6 +704,14 @@ html.js.motore-ko #nomotore{display:block}
     if (v.rischio === "alto") {
       h += '<div class="esito"><span class="big">Alto rischio</span>' + chip("k4", "al SEF") + "</div>";
       h += passo("Reperti: <b>" + sf.reperti.join("; ") + "</b>" + pgs(E693) + ".", true);
+      // Decisione del medico B, caso 6 (29/11/2026): EAPC/EHRA 2021, Tab. 2, p. 1546 — SPERRI <=250 ms
+      // a riposo, <=220 ms in isoproterenolo. Una riga, l'esito non cambia.
+      if (s.iso === "si" && inScala(s.sperri, "sperri") && s.sperri > 220 && s.sperri <= SOGLIE.ms)
+        h += dopo("EAPC/EHRA 2021, consenso: la soglia della SPERRI è ≤ 220 ms in isoproterenolo e ≤ 250 ms a riposo (Tab. 2, p. 1546). Se questa SPERRI è stata misurata solo in isoprenalina, da sola per la EAPC non segna l'alto rischio.");
+      // Ricontrollo del 29/11/2026: il riquadro della WPW dell'EAPC (p. 1546) chiama corto un refrattario
+      // <=250 ms a riposo o <=220 ms in isoproterenolo. La riga solo fra 221 e 250, come per la SPERRI.
+      if (s.iso === "si" && inScala(s.erp, "erp") && s.erp > 220 && s.erp <= SOGLIE.ms)
+        h += dopo("EAPC/EHRA 2021, consenso: il refrattario anterogrado è corto se è ≤ 250 ms a riposo o ≤ 220 ms in isoproterenolo (riquadro della WPW e Tab. 2, p. 1546). Se questo ERP è stato misurato solo in isoprenalina, da solo per la EAPC non segna l'alto rischio.");
       h += passo("Ne basta uno? La riga e il testo li elencano («come», «includono») senza dire quanti ne servano" + pgs(E693) + ": lo strumento chiama alto rischio la presenza di uno solo e dice quale. Lettura nostra, la più prudente per la morte improvvisa.");
       if (s.iso !== "si") h += nota("", "Il SEF " + (s.iso === "no" ? "è stato fatto senza isoprenalina" : "non dice se l'isoprenalina è stata provata") + ": la riga " + corPill("I", "B") + " sull'ablazione parla del SEF con isoprenalina" + pgs(E693) + ". Il reperto ad alto rischio c'è comunque, e resta la riga " + corPill("I", "C") + ".");
     } else if (v.rischio === "basso-sef") {
@@ -722,25 +752,41 @@ html.js.motore-ko #nomotore{display:block}
       if (daNI) {
         var sefPrima = v.rischio === "imperfetto" || s.pref === "fu";
         if (sefPrima) h += passo("<b>SEF per stratificare</b> " + riga("R4") + ": " + (v.rischio === "imperfetto" ? "con il solo marcatore imperfetto lo strumento lo mette per primo" : "la riga che regge il follow-up vale dopo il SEF, e il paziente preferisce il follow-up") + ". Lettura nostra.", true);
+        // approvato il 29/11/2026 (terza volta): HRS 2024, p. e224, riga 6, contro il IIa B; solo a chi fa sport
+        if (sefPrima && s.ho === "int" && sportivo(s)) h += dopo("HRS 2024, consenso: dai 18 anni, con preeccitazione intermittente, il SEF è 2b B-NR (p. e224), non IIa B.");
         h += passo("<b>Ablazione transcatetere</b> " + riga("R8") + ": la riga vale anche per il basso rischio ai test non invasivi.", s.pref === "abl");
         h += passo("<b>Follow-up clinico</b>: la Fig. 22 ci arriva anche dai test non invasivi, " + corPill("IIa", "C") + pgs(F22) + ", ma la riga " + corPill("IIa", "C") + " parla di basso rischio al SEF" + pgs(E693) + ": dopo i soli test non invasivi la riga non c'è.");
         if (!sefPrima) h += passo("Il <b>SEF</b> resta possibile " + riga("R4") + ".");
+        // R10 (b), approvata il 29/11/2026: stessa riga HRS quando il SEF «resta possibile»
+        if (!sefPrima && s.ho === "int" && sportivo(s)) h += dopo("HRS 2024, consenso: dai 18 anni, con preeccitazione intermittente, il SEF è 2b B-NR (p. e224), non IIa B.");
       } else {
         h += passo("<b>Follow-up clinico</b> " + riga("R7") + ": via a basso rischio al SEF.", s.pref === "fu");
         h += passo("<b>Ablazione transcatetere</b> " + riga("R8") + ".", s.pref === "abl");
+        // approvato il 29/11/2026: HRS 2024, p. e224, riga 8; solo a chi fa sport
+        if (sportivo(s)) h += dopo("HRS 2024, consenso: senza reperti ad alto rischio al SEF l'ablazione è ragionevole, 2a C-LD (p. e224), non IIb C.");
       }
       h += passo("In un centro esperto, secondo le preferenze del paziente, l'ablazione della via a basso rischio " + riga("R10") + ". La scelta dipende dall'esperienza dell'elettrofisiologo e dalle preferenze e dai valori del paziente" + pgs(E695) + (s.pref === "nd" || !s.pref ? "; qui la preferenza è ancora da discutere." : "."));
       h += passo('<span class="st">DA SAPERE</span> Fra i riferimenti delle righe c\'è l\'unico RCT (Pappone 2003): ablazione 37 contro osservazione 35, eventi aritmici 7% contro 77% a 5 anni' + pgs(E693) + "; ha randomizzato solo pazienti ad alto rischio, quindi per il basso rischio non è una prova diretta (PMID 14602878).");
-      h += passo("Ogni quanto si rivede una via a basso rischio non ablata: la fonte non lo dice " + dv() + ".");
+      // Decisione del medico C, 29/11/2026: tolto il DA VERIFICARE sulla cadenza
+      h += passo("Ogni quanto si rivede una via a basso rischio non ablata: follow-up periodico (HRS 2024, consenso, 1 C-LD, p. e221); la cadenza non la dà nessuna delle fonti lette: decide il centro." +
+        (sportivo(s) ? "" : " La HRS scrive la riga per l'atleta, e dice che si può considerare per ogni preeccitazione con cuore sano (p. e221)."));
     } else if (v.esito === "sef") {
       var r = v.att === "sefIC" ? "R6" : (v.gruppo === "ib" ? "R1" : "R4");
       h += passo("<b>SEF" + (v.gruppo === "ib" ? " con isoprenalina" : "") + "</b> " + riga(r) + ": " + v.perche + ".", true);
       if (v.att === "sefIC") h += passo("La Fig. 22 qui rientra nel nodo " + corPill("IIa", "B") + pgs(F22) + "; la riga dice " + corPill("I", "C") + pgs(E693) + ". Fa fede la riga.");
+      // approvato il 29/11/2026: HRS 2024, p. e224, righe 5 e 6, contro il I B della ESC 2019; solo a chi
+      // fa sport, mai al solo mestiere a rischio
+      if (v.gruppo === "ib" && sportivo(s)) h += dopo("HRS 2024, consenso: dai 18 anni il SEF è 2a B-NR con preeccitazione persistente e 2b B-NR con preeccitazione intermittente (p. e224), non I B.");
+      // R10 (c), approvata il 29/11/2026: SEF I C dopo test non invasivi, preeccitazione persistente
+      if (v.att === "sefIC" && s.ho === "sempre" && sportivo(s)) h += dopo("HRS 2024, consenso: dai 18 anni, con preeccitazione persistente, il SEF è 2a B-NR (p. e224), non I C.");
     } else if (v.att === "ni") {
       h += passo("<b>Test non invasivi</b> " + riga("R5") + ": " + v.perche + ".", true);
     } else h += '<span class="muted">' + (v.perche || "—") + "</span>";
-    if (s.vs === "si") h += passo("<b>Disfunzione del VS da dissincronia elettrica</b>: ablazione " + riga("R9") + ", qualunque sia il rischio della via; se il legame con la preeccitazione si può fare, è ragionevole il SEF e si considera l'ablazione" + pgs(E695) + ". Nella Fig. 22 non c'è un nodo.", true);
-    else if (s.vs !== "no") h += passo('<span class="muted">Funzione del VS non valutata: con una disfunzione legata alla preeccitazione l\'ablazione sarebbe ' + corPill("IIa", "C") + pgs(E693) + ".</span>");
+    if (s.vs === "si") {
+      h += passo("<b>Disfunzione del VS da dissincronia elettrica</b>: ablazione " + riga("R9") + ", qualunque sia il rischio della via; se il legame con la preeccitazione si può fare, è ragionevole il SEF e si considera l'ablazione" + pgs(E695) + ". Nella Fig. 22 non c'è un nodo.", true);
+      // approvato il 29/11/2026: HRS 2024, p. e224, riga 2; solo a chi fa sport
+      if (sportivo(s)) h += dopo("HRS 2024, consenso: con disfunzione del VS da dissincronia l'ablazione è raccomandata, 1 C-LD, qualunque siano le proprietà della via (p. e224), non IIa C.");
+    } else if (s.vs !== "no") h += passo('<span class="muted">Funzione del VS non valutata: con una disfunzione legata alla preeccitazione l\'ablazione sarebbe ' + corPill("IIa", "C") + pgs(E693) + ".</span>");
     // Ricontrollo R2, 07/11/2026: p. 692 da' il BAV completo per le vie «settali», e
     // la posterosettale lo e'; la riga e p. 695 nominano solo anterosettale e medio-settale.
     if (s.sede === "ps" && (v.esito === "ablazione" || v.esito === "basso" || s.vs === "si")) h += nota("", "<b>Via posterosettale.</b> Ablando le vie settali il BAV completo è dello 0,17–2,7%" + pgs(E692) + "; la riga " + corPill("I", "C") + " e il testo nominano il rischio di BAV per le vie anterosettali e medio-settali" + pgs("ESC 2019, pp. 693, 695") + ".");
@@ -761,6 +807,19 @@ html.js.motore-ko #nomotore{display:block}
     h += passo("Qui: " + (t.si.length ? "<b>" + t.si.join("; ") + "</b>" : "nessuno di quelli noti") + (t.nonNoti.length ? "; non noti: " + t.nonNoti.join(", ") : "") + ".");
     if (t.si.length) {
       h += passo((s.sport === "ago" ? "Con" : "Per l'agonista, con") + " un reperto ad alto rischio l'ablazione è raccomandata, nel testo e senza una riga di classe" + pgs(S64) + ". Chi la rifiuta, o ha una procedura a rischio alto come una via anterosettale: sport agonistico discusso caso per caso, anche con farmaci, di cui mancano dati di efficacia; sconsigliati gli sport in cui perdere coscienza può essere fatale" + pgs(S64) + "." + (s.sport === "ama" ? " Per l'amatoriale il testo non lo ripete." : ""), true);
+      // Decisione del medico B, caso 3 (29/11/2026), ricontrollata: solo con il SEF fatto e almeno un
+      // reperto che la Tab. 2 dell'EAPC conta di sicuro (pp. 1546-1547)
+      var t2 = tab2(s);
+      // Regola del medico «casella vuota ≠ assente» (29/11/2026): SPERRI o ERP fra 221 e 250 ms con
+      // l'isoprenalina non detta, o detta «si'» (N1: il campo e' uno solo e non dice se la misura e' a
+      // riposo o in isoprenalina): la riga c'e', al condizionale.
+      var dubbi = [], isoDubbio = s.iso === "" || s.iso === "si";
+      if (isoDubbio && inScala(s.sperri, "sperri") && s.sperri > 220 && s.sperri <= SOGLIE.ms) dubbi.push("la SPERRI di " + s.sperri + " ms, se misurata a riposo,");
+      if (isoDubbio && inScala(s.erp, "erp") && s.erp > 220 && s.erp <= SOGLIE.ms) dubbi.push("il refrattario di " + s.erp + " ms, se misurato a riposo,");
+      if ((v.sef.fatto || s.faInd === "si" || s.faInd === "no") && t2.length)
+        h += dopo("EAPC/EHRA 2021, consenso: con un reperto della sua Tab. 2 al SEF lo sport si nega finché la via non è ablata, anche a chi rifiuta l'ablazione (pp. 1546–1547): più stretta del caso per caso della ESC 2020. Qui: " + t2.join(", ") + ".");
+      else if (v.sef.fatto && dubbi.length)
+        h += dopo("EAPC/EHRA 2021, consenso: " + dubbi.join(" e ") + (dubbi.length > 1 ? " sarebbero reperti" : " sarebbe un reperto") + " della sua Tab. 2, e con un reperto della Tab. 2 al SEF lo sport si nega finché la via non è ablata, anche a chi rifiuta l'ablazione (pp. 1546–1547). In isoprenalina conta solo ≤ 220 ms (p. 1546), e qui " + (s.iso === "si" ? "il campo non dice se la misura è a riposo o in isoprenalina." : "non è detto se è stata provata."));
       if (v.rischio !== "alto") h += nota("", "Per la ESC 2020 c'è un reperto ad alto rischio che la ESC 2019 non conta. Le due linee guida restano affiancate: lo strumento non le fonde.");
     } else if (!t.nonNoti.length && s.iso === "si") h += passo("Via a basso rischio: lo sport può continuare senza ablazione, e si ferma se tornano le palpitazioni" + pgs(S64) + ".", true);
     // Ricontrollo R2, 07/11/2026: la Tab. 15 e' del SEF «con isoprenalina» (titolo,
@@ -794,7 +853,7 @@ html.js.motore-ko #nomotore{display:block}
     lim.push("Lo strumento dice «basso rischio» solo con i quattro reperti del SEF misurati, con l'isoprenalina; senza, mostra che cosa manca. I test non invasivi danno un basso rischio più debole, e lo strumento lo scrive.");
     lim.push("Nemmeno il SEF dà certezza: in 912 giovani (≤ 21 anni) con WPW e un evento grave, 22 dei 60 con un SEF (37%) non avevano reperti ad alto rischio (p. 695).");
     lim.push("L'età più giovane si associa a più morte improvvisa, senza una soglia; nel registro danese, oltre i 65 anni anche più mortalità (p. 693). Lo strumento non la usa come criterio, come la tabella.");
-    lim.push("La dose di isoprenalina al SEF e quella dei farmaci del test non invasivo non le danno né le linee guida né la scheda tecnica: le decide il laboratorio (prontuario del capitolo).");
+    lim.push("La dose di isoprenalina al SEF e quella dei farmaci del test non invasivo non le danno né le linee guida né la scheda tecnica, e nemmeno HRS 2024 ed EAPC/EHRA 2021, documenti di consenso: le decide il laboratorio (prontuario del capitolo).");
     lim.push("Lo strumento non legge l'ECG né il tracciato del SEF: i reperti e la sede li scrive chi compila. La localizzazione dall'ECG è di Tool Via accessoria.");
     lim.push("Vale dai 18 anni e solo senza sintomi né aritmie documentate: con l'AVRT o la FA preeccitata in acuto, Tool FA preeccitata; dopo, Tool Terapia cronica TSV.");
     if (s.sport === "ago" || s.sport === "ama") lim.push("L'idoneità sportiva in Italia segue norme che le fonti del capitolo non contengono: lo strumento non le sostituisce.");
